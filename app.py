@@ -191,14 +191,17 @@ def bangun(train_b, test_b, rul_b, nama_model):
 with st.sidebar:
     st.header("Data")
     folder = st.text_input("Folder data", value=os.environ.get("DATA_DIR", str(DEFAULT_DATA_DIR)))
+    up_train = st.file_uploader("train_FD001.txt", type=["txt"])
+    up_test = st.file_uploader("test_FD001.txt (opsional)", type=["txt"])
+    up_rul = st.file_uploader("RUL_FD001.txt (opsional)", type=["txt"])
     st.header("Model")
     nama_model = st.selectbox("Pilih model", OPSI_MODEL)
 
-train_b = ambil_bytes(None, "train_FD001.txt", folder)
-test_b = ambil_bytes(None, "test_FD001.txt", folder)
-rul_b = ambil_bytes(None, "RUL_FD001.txt", folder)
+train_b = ambil_bytes(up_train, "train_FD001.txt", folder)
+test_b = ambil_bytes(up_test, "test_FD001.txt", folder)
+rul_b = ambil_bytes(up_rul, "RUL_FD001.txt", folder)
 if train_b is None:
-    st.info(f"train_FD001.txt belum ditemukan di folder: {folder}")
+    st.info(f"train_FD001.txt belum ditemukan di folder: {folder}. Unggah lewat sidebar atau letakkan di folder data.")
     st.stop()
 
 H = bangun(train_b, test_b, rul_b, nama_model)
@@ -241,7 +244,7 @@ else:  # Streamlit versi lama
 
 with st.expander("Evaluasi model pada data test"):
     if H["cm"] is None:
-        st.write("File test_FD001.txt dan RUL_FD001.txt tidak ditemukan di folder data untuk melihat evaluasi.")
+        st.write("Unggah test_FD001.txt dan RUL_FD001.txt atau letakkan di folder data untuk melihat evaluasi.")
     else:
         st.write("Confusion matrix (baris = aktual, kolom = prediksi)")
         st.dataframe(pd.DataFrame(H["cm"], index=NAMA_KELAS, columns=NAMA_KELAS))
