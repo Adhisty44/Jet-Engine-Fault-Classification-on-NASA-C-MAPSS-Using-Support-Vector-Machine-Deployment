@@ -2,7 +2,7 @@
 Pemantau kesehatan mesin jet (C-MAPSS FD001) - Streamlit.
 
 Jalankan:  streamlit run app.py
-File yang dibutuhkan di folder yang sama (atau diunggah lewat sidebar):
+File yang dibutuhkan di folder datasets/ (di sebelah app.py):
   train_FD001.txt   (wajib)
   test_FD001.txt, RUL_FD001.txt   (opsional, untuk evaluasi dan melihat unit test)
 engine.html (tampilan 3D) harus berada di folder yang sama dengan app.py.
@@ -178,6 +178,7 @@ div[data-testid="stHorizontalBlock"] > div:nth-child(4) [data-testid="stMetric"]
 """, unsafe_allow_html=True)
 
 HERE = Path(__file__).parent
+DEFAULT_DATA_DIR = HERE / "datasets"
 
 
 @st.cache_data(show_spinner="Menyiapkan data dan melatih model...")
@@ -189,18 +190,15 @@ def bangun(train_b, test_b, rul_b, nama_model):
 # ---------------------------------------------------------------- tampilan
 with st.sidebar:
     st.header("Data")
-    folder = st.text_input("Folder data", value=os.environ.get("DATA_DIR", str(HERE)))
-    up_train = st.file_uploader("train_FD001.txt", type=["txt"])
-    up_test = st.file_uploader("test_FD001.txt (opsional)", type=["txt"])
-    up_rul = st.file_uploader("RUL_FD001.txt (opsional)", type=["txt"])
+    folder = st.text_input("Folder data", value=os.environ.get("DATA_DIR", str(DEFAULT_DATA_DIR)))
     st.header("Model")
     nama_model = st.selectbox("Pilih model", OPSI_MODEL)
 
-train_b = ambil_bytes(up_train, "train_FD001.txt", folder)
-test_b = ambil_bytes(up_test, "test_FD001.txt", folder)
-rul_b = ambil_bytes(up_rul, "RUL_FD001.txt", folder)
+train_b = ambil_bytes(None, "train_FD001.txt", folder)
+test_b = ambil_bytes(None, "test_FD001.txt", folder)
+rul_b = ambil_bytes(None, "RUL_FD001.txt", folder)
 if train_b is None:
-    st.info("train_FD001.txt belum ditemukan. Unggah lewat sidebar atau letakkan di folder data.")
+    st.info(f"train_FD001.txt belum ditemukan di folder: {folder}")
     st.stop()
 
 H = bangun(train_b, test_b, rul_b, nama_model)
@@ -243,7 +241,7 @@ else:  # Streamlit versi lama
 
 with st.expander("Evaluasi model pada data test"):
     if H["cm"] is None:
-        st.write("Unggah test_FD001.txt dan RUL_FD001.txt untuk melihat evaluasi.")
+        st.write("File test_FD001.txt dan RUL_FD001.txt tidak ditemukan di folder data untuk melihat evaluasi.")
     else:
         st.write("Confusion matrix (baris = aktual, kolom = prediksi)")
         st.dataframe(pd.DataFrame(H["cm"], index=NAMA_KELAS, columns=NAMA_KELAS))
